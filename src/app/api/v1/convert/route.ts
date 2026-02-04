@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jsonToCsv, csvToJson } from "@/lib/converter";
+import { convertForward, convertBackward } from "@/lib/converter";
 import { supabase, checkConversionLimit, incrementConversions, logConversion } from "@/lib/supabase";
 import type { DbUser } from "@/lib/supabase";
 
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!to || !["csv", "json"].includes(to)) {
+    if (!to || !["output1", "output2"].includes(to)) {
       return NextResponse.json(
         { error: "Missing or invalid 'to' field. Use 'csv' or 'json'." },
         { status: 400 }
@@ -67,11 +67,11 @@ export async function POST(req: NextRequest) {
     }
 
     let result: string;
-    const direction: "json_to_csv" | "csv_to_json" = to === "csv" ? "json_to_csv" : "csv_to_json";
+    const direction: "text_to_base64" | "base64_to_text" = to === "csv" ? "text_to_base64" : "base64_to_text";
 
     if (to === "csv") {
       const input = typeof data === "string" ? data : JSON.stringify(data);
-      result = jsonToCsv(input);
+      result = convertForward(input);
     } else {
       if (typeof data !== "string") {
         return NextResponse.json(
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
-      result = csvToJson(data);
+      result = convertBackward(data);
     }
 
     // Log the conversion and increment counter
@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
 // Health check
 export async function GET() {
   return NextResponse.json({
-    service: "ConvertFlow API",
+    service: "Base64Pro API",
     version: "1.0",
     endpoints: {
       "POST /api/v1/convert": {

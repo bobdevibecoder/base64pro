@@ -16,14 +16,14 @@ export function formatNumber(num: number): string {
 
 export function generateApiKey(): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  let key = "cf_";
+  let key = "b64_";
   for (let i = 0; i < 32; i++) {
     key += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return key;
 }
 
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "ConvertFlow";
+export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Base64Pro";
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export const PLANS = {

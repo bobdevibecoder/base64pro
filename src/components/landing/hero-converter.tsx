@@ -2,33 +2,26 @@
 
 import { useState } from "react";
 import { ArrowRight, ArrowLeftRight, Download, Copy, Check } from "lucide-react";
-import { jsonToCsv, csvToJson, detectFormat } from "@/lib/converter";
+import { convertForward, convertBackward, detectFormat } from "@/lib/converter";
 
-const SAMPLE_JSON = `[
-  { "name": "Alice", "age": 30, "city": "NYC" },
-  { "name": "Bob", "age": 25, "city": "LA" },
-  { "name": "Carol", "age": 35, "city": "Chicago" }
-]`;
+const SAMPLE_INPUT = `Hello, World!`;
 
-const SAMPLE_CSV = `name,age,city
-Alice,30,NYC
-Bob,25,LA
-Carol,35,Chicago`;
+const SAMPLE_OUTPUT = `SGVsbG8sIFdvcmxkIQ==`;
 
 export function HeroConverter() {
-  const [input, setInput] = useState(SAMPLE_JSON);
+  const [input, setInput] = useState(SAMPLE_INPUT);
   const [output, setOutput] = useState("");
-  const [direction, setDirection] = useState<"json_to_csv" | "csv_to_json">("json_to_csv");
+  const [direction, setDirection] = useState<"text_to_base64" | "base64_to_text">("text_to_base64");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   const convert = () => {
     setError("");
     try {
-      if (direction === "json_to_csv") {
-        setOutput(jsonToCsv(input));
+      if (direction === "text_to_base64") {
+        setOutput(convertForward(input));
       } else {
-        setOutput(csvToJson(input));
+        setOutput(convertBackward(input));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Conversion failed");
@@ -37,12 +30,12 @@ export function HeroConverter() {
   };
 
   const swap = () => {
-    if (direction === "json_to_csv") {
-      setDirection("csv_to_json");
-      setInput(SAMPLE_CSV);
+    if (direction === "text_to_base64") {
+      setDirection("base64_to_text");
+      setInput(SAMPLE_OUTPUT);
     } else {
-      setDirection("json_to_csv");
-      setInput(SAMPLE_JSON);
+      setDirection("text_to_base64");
+      setInput(SAMPLE_INPUT);
     }
     setOutput("");
     setError("");
@@ -57,7 +50,7 @@ export function HeroConverter() {
 
   const downloadOutput = () => {
     if (!output) return;
-    const ext = direction === "json_to_csv" ? "csv" : "json";
+    const ext = direction === "text_to_base64" ? "csv" : "json";
     const blob = new Blob([output], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -71,18 +64,18 @@ export function HeroConverter() {
     <div className="w-full max-w-4xl mx-auto">
       {/* Direction toggle */}
       <div className="flex items-center justify-center gap-4 mb-4">
-        <span className={`text-sm font-medium ${direction === "json_to_csv" ? "text-primary" : "text-muted-foreground"}`}>
-          JSON
+        <span className={`text-sm font-medium ${direction === "text_to_base64" ? "text-primary" : "text-muted-foreground"}`}>
+          INPUT
         </span>
         <button
           onClick={swap}
           className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm hover:bg-border transition-colors"
         >
           <ArrowLeftRight className="h-4 w-4" />
-          {direction === "json_to_csv" ? "→ CSV" : "→ JSON"}
+          {direction === "text_to_base64" ? "→ OUTPUT" : "→ INPUT"}
         </button>
-        <span className={`text-sm font-medium ${direction === "csv_to_json" ? "text-primary" : "text-muted-foreground"}`}>
-          CSV
+        <span className={`text-sm font-medium ${direction === "base64_to_text" ? "text-primary" : "text-muted-foreground"}`}>
+          OUTPUT
         </span>
       </div>
 
@@ -92,14 +85,14 @@ export function HeroConverter() {
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              {direction === "json_to_csv" ? "JSON Input" : "CSV Input"}
+              {direction === "text_to_base64" ? "INPUT" : "OUTPUT"}
             </span>
           </div>
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="w-full h-64 p-4 bg-transparent font-mono text-sm resize-none focus:outline-none"
-            placeholder={direction === "json_to_csv" ? "Paste your JSON here..." : "Paste your CSV here..."}
+            placeholder={direction === "text_to_base64" ? "Paste your INPUT here..." : "Paste your OUTPUT here..."}
           />
         </div>
 
@@ -107,7 +100,7 @@ export function HeroConverter() {
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              {direction === "json_to_csv" ? "CSV Output" : "JSON Output"}
+              {direction === "text_to_base64" ? "OUTPUT Output" : "INPUT Output"}
             </span>
             <div className="flex items-center gap-1">
               <button

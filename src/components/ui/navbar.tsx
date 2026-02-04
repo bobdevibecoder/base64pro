@@ -11,7 +11,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white text-sm">
-            CF
+            B64
           </span>
           {APP_NAME}
         </Link>

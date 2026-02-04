@@ -22,7 +22,7 @@ export interface DbUser {
 export interface DbConversion {
   id: string;
   user_id: string;
-  direction: "json_to_csv" | "csv_to_json";
+  direction: "text_to_base64" | "base64_to_text";
   input_size: number;
   created_at: string;
 }
@@ -50,7 +50,7 @@ export async function getOrCreateUser(clerkId: string, email?: string | null): P
 // Helper: log a conversion
 export async function logConversion(
   userId: string,
-  direction: "json_to_csv" | "csv_to_json",
+  direction: "text_to_base64" | "base64_to_text",
   inputSize: number
 ) {
   await supabase.from("conversions").insert({
